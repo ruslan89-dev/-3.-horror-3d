@@ -14,16 +14,17 @@ scene.add(new THREE.AmbientLight(0x64748b, 1.6));
 const flash = new THREE.SpotLight(0xfffbeb, 95, 28, Math.PI / 3.5, 0.5, 1.1), fTarg = new THREE.Object3D();
 scene.add(flash); scene.add(fTarg); flash.target = fTarg; let flashOn = true;
 function toggleFlash() { flashOn = !flashOn; flash.intensity = flashOn ? 95 : 0; document.getElementById('flashBtn').style.opacity = flashOn ? '1' : '0.4'; }
-const MAP = [,
- ,
- ,
- ,
- ,
- ,
- ,
- ,
- ,
-   
+const MAP = [
+  "11111111111",
+  "10001000001",
+  "10101011101",
+  "10100010001",
+  "10111010111",
+  "10001000001",
+  "11101111101",
+  "10000000101",
+  "10111110002",
+  "11111111111"
 ];
 const CELL = 3.2; let levelGroup = new THREE.Group(); scene.add(levelGroup); let keyMeshes = [], exitDoor = null, stalker = null;
 function buildStalker() {
