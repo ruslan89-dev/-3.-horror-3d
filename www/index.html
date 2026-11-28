@@ -24,7 +24,7 @@
 </head>
 <body oncontextmenu="return false;">
   <div class="vig" id="vig"></div>
-  <div class="hud"><div class="badge">СЕКТОР <span id="lvl">1</span> | КЛЮЧИ: <span id="keys">0/3</span></div><div class="badge" id="status">ИЩИ ЭНЕРГО-КЛЮЧИ</div></div>
+  <div class="hud"><div class="badge">СЕКТОР <span id="lvl">1</span> | КЛЮЧИ: <span id="keys">0/3</span></div><div style="display:flex;gap:8px;align-items:center;pointer-events:auto"><div class="badge" id="status">ИЩИ ЭНЕРГО-КЛЮЧИ</div><button id="muteBtn" onclick="toggleMute()" style="background:rgba(10,14,24,0.85);border:1px solid #dc2626;color:#fff;border-radius:12px;padding:5px 10px;font-size:15px">🔊</button></div></div>
   <div class="cross"></div>
   <div class="msg" id="msg">Собери 3 ключа и найди зелёный шлюз!</div>
   <div class="joy" id="joyBase"><div class="stick" id="joyStick"></div></div>

@@ -79,9 +79,9 @@ function animate() {
     if (canWalk(stalker.position.x + Math.sin(ang) * stSpd, stalker.position.z)) stalker.position.x += Math.sin(ang) * stSpd;
     if (canWalk(stalker.position.x, stalker.position.z + Math.cos(ang) * stSpd)) stalker.position.z += Math.cos(ang) * stSpd;
     stalker.rotation.y = ang; doors.forEach(d => { d.pivot.rotation.y += (d.targetRot - d.pivot.rotation.y) * 0.14; }); roomLamps.forEach((l, i) => { l.intensity = Math.sin(t * (14 + i * 5)) > -0.7 ? 2.8 : 0.3; }); stalker.position.y = Math.abs(Math.sin(t * 6)) * 0.08;
-    if (dist < 8) { beatT += dt; if (beatT > Math.max(0.28, dist * 0.11)) { beatT = 0; playBeat(); if (Math.random() < 0.35) playScrape(); } }
+    if (dist < 8) { beatT += dt; if (beatT > Math.max(0.28, dist * 0.11)) { beatT = 0; playBeat(); if (Math.random() < 0.35) playScareSound(); } }
     document.getElementById('vig').style.boxShadow = dist < 7 ? `inset 0 0 ${Math.round((7 - dist) * 22)}px rgba(220,38,38,0.85)` : 'none';
-    if (dist < 1.05) { playScrape(); tone(220, 65, 0.7, 0.4, 'sawtooth'); openModal('👁️', 'ОНО НАШЛО ТЕБЯ', 'Совет: выключай фонарик (🔦), когда существо близко!', false); }
+    if (dist < 1.05) { playScareSound(); tone(220, 65, 0.7, 0.4, 'sawtooth'); openModal('👁️', 'ОНО НАШЛО ТЕБЯ', 'Совет: выключай фонарик (🔦), когда существо близко!', false); }
   }
   renderer.render(scene, camera);
 }
