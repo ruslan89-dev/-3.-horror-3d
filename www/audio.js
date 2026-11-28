@@ -5,11 +5,8 @@ function initAudio() {
   if (!droneOn) {
     droneOn = true;
     const o1 = actx.createOscillator(), o2 = actx.createOscillator(), g = actx.createGain();
-    o1.type = 'sine'; o1.frequency.value = 55;
-    o2.type = 'triangle'; o2.frequency.value = 110.5;
-    g.gain.value = 0.06;
-    o1.connect(g); o2.connect(g); g.connect(actx.destination);
-    o1.start(); o2.start();
+    o1.type = 'sine'; o1.frequency.value = 55; o2.type = 'triangle'; o2.frequency.value = 110.5;
+    g.gain.value = 0.06; o1.connect(g); o2.connect(g); g.connect(actx.destination); o1.start(); o2.start();
   }
 }
 function playStep() {
