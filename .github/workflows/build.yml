@@ -1,0 +1,29 @@
+name: Build Android APK
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+      - name: Build and Sign APK
+        run: |
+          npm install -g cordova
+          cordova platform add android
+          cordova prepare android
+          gradle -p platforms/android assembleRelease
+          RAW_APK=$(find platforms/android/app/build/outputs/apk/release -name "*.apk" | head -n 1)
+          echo "Found APK: $RAW_APK"
+          APKSIGNER=$(find $ANDROID_HOME/build-tools -name "apksigner" | sort -V | tail -n 1)
+          $APKSIGNER sign --ks release.keystore --ks-pass pass:123456 --key-pass pass:123456 --ks-key-alias magnetic --out HorrorEscape3D-Release.apk "$RAW_APK"
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: HorrorEscape3D-Release-APK
+          path: HorrorEscape3D-Release.apk

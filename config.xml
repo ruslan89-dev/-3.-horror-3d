@@ -1,0 +1,11 @@
+<?xml version='1.0' encoding='utf-8'?>
+<widget id="com.indie.horror3d" version="1.0.0" xmlns="http://w3.org">
+    <name>Побег 3D</name>
+    <description>3D хоррор от первого лица</description>
+    <content src="index.html" />
+    <allow-intent href="http://*/*" />
+    <allow-intent href="https://*/*" />
+    <preference name="Orientation" value="landscape" />
+    <preference name="Fullscreen" value="true" />
+    <icon src="icon.png" />
+</widget>

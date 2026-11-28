@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Побег 3D</title>
+<script src="three.min.js"></script>
+<style>
+  * { box-sizing: border-box; user-select: none; -webkit-user-select: none; touch-action: none; }
+  body { margin: 0; overflow: hidden; background: #040508; font-family: sans-serif; color: #e2e8f0; }
+  canvas { display: block; width: 100vw; height: 100vh; }
+  .hud { position: fixed; top: 12px; left: 16px; right: 16px; display: flex; justify-content: space-between; pointer-events: none; z-index: 10; }
+  .badge { background: rgba(10, 14, 24, 0.8); border: 1px solid #dc2626; padding: 6px 14px; border-radius: 14px; font-weight: 800; font-size: 13px; }
+  .cross { position: fixed; top: 50%; left: 50%; width: 6px; height: 6px; background: #fff; border-radius: 50%; transform: translate(-50%, -50%); pointer-events: none; z-index: 10; }
+  .msg { position: fixed; top: 48px; width: 100%; text-align: center; font-size: 13px; font-weight: 700; color: #fca5a5; pointer-events: none; z-index: 10; }
+  .joy { position: fixed; bottom: 24px; left: 28px; width: 110px; height: 110px; border-radius: 50%; background: rgba(255,255,255,0.1); border: 2px solid rgba(255,255,255,0.25); z-index: 15; }
+  .stick { position: absolute; top: 35px; left: 35px; width: 38px; height: 38px; border-radius: 50%; background: #ef4444; }
+  .flash { position: fixed; bottom: 32px; right: 32px; width: 64px; height: 64px; border-radius: 50%; background: rgba(250,204,21,0.25); border: 2px solid #fde047; font-size: 24px; z-index: 15; }
+  .vig { position: fixed; inset: 0; pointer-events: none; z-index: 8; }
+  .modal { position: fixed; inset: 0; background: rgba(4,6,10,0.9); display: none; align-items: center; justify-content: center; z-index: 50; }
+  .card { background: #0f172a; border: 1.5px solid #dc2626; border-radius: 20px; padding: 20px; width: 300px; text-align: center; }
+  .btn { width: 100%; padding: 12px; border: none; border-radius: 12px; font-weight: 800; color: #fff; background: #dc2626; margin-top: 10px; }
+</style>
+</head>
+<body oncontextmenu="return false;">
+  <div class="vig" id="vig"></div>
+  <div class="hud"><div class="badge">СЕКТОР <span id="lvl">1</span> | КЛЮЧИ: <span id="keys">0/3</span></div><div class="badge" id="status">ИЩИ ЭНЕРГО-КЛЮЧИ</div></div>
+  <div class="cross"></div>
+  <div class="msg" id="msg">Собери 3 ключа и найди зелёный шлюз!</div>
+  <div class="joy" id="joyBase"><div class="stick" id="joyStick"></div></div>
+  <button class="flash" id="flashBtn" onclick="toggleFlash()">🔦</button>
+  <div class="modal" id="modal"><div class="card"><div style="font-size:32px" id="mIcon">👁️</div><div style="font-size:19px;font-weight:900;margin:6px 0" id="mTitle">ОНО НАШЛО ТЕБЯ</div><div style="font-size:13px;color:#cbd5e1" id="mSub">Выключай фонарик, когда существо близко!</div><button class="btn" id="mBtn" onclick="nextAction()">🔄 Попробовать снова</button></div></div>
+  <script src="game.js"></script>
+</body>
+</html>
