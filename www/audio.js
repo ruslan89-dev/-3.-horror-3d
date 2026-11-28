@@ -1,9 +1,9 @@
 let stepT = 0, beatT = 0, musicStarted = false;
-const sfxStep = new Audio('sfx/real_step.ogg');
-const sfxDoor = new Audio('sfx/real_door.ogg');
+const sfxStep = new Audio('sfx/step.wav');
+const sfxDoor = new Audio('sfx/door.wav');
 const sfxHeart = new Audio('sfx/heart.wav');
-const bgMusic = new Audio('sfx/real_music.ogg');
-bgMusic.loop = true; bgMusic.volume = 0.55;
+const bgMusic = new Audio('sfx/music.wav');
+bgMusic.loop = true; bgMusic.volume = 0.65;
 
 function initAudio() {
   if (!musicStarted) {
@@ -13,10 +13,9 @@ function initAudio() {
 }
 function playStep() {
   const s = sfxStep.cloneNode();
-  s.playbackRate = 0.95 + Math.random() * 0.1;
+  s.playbackRate = 0.92 + Math.random() * 0.16;
   s.volume = 0.9;
   s.play().catch(() => {});
-  setTimeout(() => s.pause(), 450);
 }
 function playDoor() {
   sfxDoor.currentTime = 0;
