@@ -20,55 +20,11 @@ scene.add(new THREE.AmbientLight(0x334155, 0.75));
 const flash = new THREE.SpotLight(0xfef3c7, 42, 24, Math.PI / 4.2, 0.55, 1.3), fTarg = new THREE.Object3D();
 scene.add(flash); scene.add(fTarg); flash.target = fTarg; let flashOn = true;
 function toggleFlash() { initAudio(); flashOn = !flashOn; flash.intensity = flashOn ? 42 : 0; document.getElementById('flashBtn').style.opacity = flashOn ? '1' : '0.4'; tone(600, 300, 0.05, 0.08); }
-let actx = null, droneOn = false, stepT = 0, beatT = 0, noiseBuf = null;
-function initAudio() {
-  if (!actx) {
-    actx = new (window.AudioContext || window.webkitAudioContext)();
-    const sr = actx.sampleRate, len = sr * 2;
-    noiseBuf = actx.createBuffer(1, len, sr);
-    const d = noiseBuf.getChannelData(0);
-    let last = 0;
-    for (let i = 0; i < len; i++) { const w = Math.random() * 2 - 1; d[i] = (last + 0.04 * w) / 1.04; last = d[i]; d[i] *= 3.5; }
-  }
-  if (actx.state === 'suspended') actx.resume();
-  if (!droneOn && noiseBuf) {
-    droneOn = true;
-    const src = actx.createBufferSource(); src.buffer = noiseBuf; src.loop = true;
-    const flt = actx.createBiquadFilter(); flt.type = 'bandpass'; flt.frequency.value = 145; flt.Q.value = 2.5;
-    const g = actx.createGain(); g.gain.value = 0.45;
-    src.connect(flt); flt.connect(g); g.connect(actx.destination); src.start();
-  }
-}
-function playStep() {
-  if (!actx || !noiseBuf) return;
-  const t = actx.currentTime, src = actx.createBufferSource(); src.buffer = noiseBuf;
-  const flt = actx.createBiquadFilter(); flt.type = 'bandpass'; flt.frequency.value = 420 + Math.random() * 140;
-  const g = actx.createGain(); g.gain.setValueAtTime(0.45, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.14);
-  src.connect(flt); flt.connect(g); g.connect(actx.destination); src.start(t); src.stop(t + 0.14);
-}
-function playBeat() {
-  if (!actx) return;
-  [0, 0.16].forEach((off, i) => {
-    const t = actx.currentTime + off, o = actx.createOscillator(), g = actx.createGain();
-    o.type = 'triangle'; o.frequency.setValueAtTime(i ? 125 : 150, t); o.frequency.exponentialRampToValueAtTime(48, t + 0.14);
-    g.gain.setValueAtTime(i ? 0.55 : 0.7, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.14);
-    o.connect(g); g.connect(actx.destination); o.start(t); o.stop(t + 0.14);
-  });
-}
-function playScrape() {
-  if (!actx || !noiseBuf) return;
-  const t = actx.currentTime, src = actx.createBufferSource(); src.buffer = noiseBuf;
-  const flt = actx.createBiquadFilter(); flt.type = 'bandpass'; flt.frequency.setValueAtTime(900, t); flt.frequency.linearRampToValueAtTime(2400, t + 0.45); flt.Q.value = 8;
-  const g = actx.createGain(); g.gain.setValueAtTime(0.4, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.45);
-  src.connect(flt); flt.connect(g); g.connect(actx.destination); src.start(t); src.stop(t + 0.45);
-}
-function tone(f1, f2, dur, vol, type = 'sine') {
   if (!actx) return;
   const o = actx.createOscillator(), g = actx.createGain(), t = actx.currentTime;
   o.type = type; o.frequency.setValueAtTime(f1, t); o.frequency.exponentialRampToValueAtTime(f2, t + dur);
   g.gain.setValueAtTime(Math.min(0.8, vol * 2.5), t); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
   o.connect(g); g.connect(actx.destination); o.start(t); o.stop(t + dur);
-}
 const MAP = ["11111111111","10001000001","10101011101","10100010001","10111010111","10001000001","11101111101","10000000101","10111110002","11111111111"];
 const CELL = 3.2; let levelGroup = new THREE.Group(); scene.add(levelGroup); let keyMeshes = [], exitDoor = null, stalker = null;
 function buildStalker() {
