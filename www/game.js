@@ -21,7 +21,7 @@ scene.add(new THREE.AmbientLight(0x334155, 0.75));
 const flash = new THREE.SpotLight(0xfef3c7, 42, 24, Math.PI / 4.2, 0.55, 1.3), fTarg = new THREE.Object3D();
 scene.add(flash); scene.add(fTarg); flash.target = fTarg; let flashOn = true;
 function toggleFlash() { initAudio(); flashOn = !flashOn; flash.intensity = flashOn ? 42 : 0; document.getElementById('flashBtn').style.opacity = flashOn ? '1' : '0.4'; tone(600, 300, 0.05, 0.08); }
-const MAP = ["11111111111","10001000001","10101011101","10100010001","10111010111","10001000001","11101111101","10000000101","10111110002","11111111111"];
+const MAP = ["11111111111","10001000001","10000000001","10001000001","11011111011","10000100001","10000000001","10000100001","10000100002","11111111111"]; let roomLamps = [];
 const CELL = 3.2; let levelGroup = new THREE.Group(); scene.add(levelGroup); let keyMeshes = [], exitDoor = null, stalker = null;
 function buildStalker() {
   const g = new THREE.Group(), dark = new THREE.MeshStandardMaterial({ color: 0x18181b }), skin = new THREE.MeshStandardMaterial({ color: 0x9ca3af }), hair = new THREE.MeshStandardMaterial({ color: 0x09090b });
@@ -48,7 +48,7 @@ function initLevel() {
     if (MAP[r][c] === '2') { exitDoor = new THREE.Mesh(new THREE.BoxGeometry(CELL*0.85, 2.8, 0.3), new THREE.MeshStandardMaterial({ color: 0x10b981, emissive: 0x059669, emissiveIntensity: 0.7 })); exitDoor.position.set((c+0.5)*CELL, 1.4, (r+0.5)*CELL); levelGroup.add(exitDoor); }
   }
   [[1,9],[5,1],[7,9]].forEach(([r, c]) => { const k = new THREE.Mesh(new THREE.OctahedronGeometry(0.28), new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x0284c7, emissiveIntensity: 1.4 })); k.position.set((c+0.5)*CELL, 1.1, (r+0.5)*CELL); levelGroup.add(k); keyMeshes.push(k); });
-  stalker = buildStalker(); stalker.position.set(CELL * 5.5, 0, CELL * 7.5); levelGroup.add(stalker);
+  roomLamps = buildRoomProps(levelGroup, CELL); stalker = buildStalker(); stalker.position.set(CELL * 5.5, 0, CELL * 7.5); levelGroup.add(stalker);
   document.getElementById('lvl').innerText = lvl; document.getElementById('keys').innerText = '0/3'; document.getElementById('status').innerText = 'ИЩИ ЭНЕРГО-КЛЮЧИ'; document.getElementById('msg').innerText = 'Собери 3 ключа и найди зелёный шлюз!';
 }
 let joyX = 0, joyY = 0, joyId = null, lookId = null, lastLX = 0, lastLY = 0;
@@ -78,7 +78,7 @@ function animate() {
     const dist = Math.hypot(px - stalker.position.x, pz - stalker.position.z), stSpd = (dist < (crouch ? 3.5 : (flashOn ? 11 + lvl : 5.5)) ? 2.1 + lvl * 0.25 : 1.1) * dt, ang = Math.atan2(px - stalker.position.x, pz - stalker.position.z);
     if (canWalk(stalker.position.x + Math.sin(ang) * stSpd, stalker.position.z)) stalker.position.x += Math.sin(ang) * stSpd;
     if (canWalk(stalker.position.x, stalker.position.z + Math.cos(ang) * stSpd)) stalker.position.z += Math.cos(ang) * stSpd;
-    stalker.rotation.y = ang; stalker.position.y = Math.abs(Math.sin(t * 6)) * 0.08;
+    stalker.rotation.y = ang; roomLamps.forEach((l, i) => { l.intensity = Math.sin(t * (14 + i * 5)) > -0.7 ? 2.8 : 0.3; }); stalker.position.y = Math.abs(Math.sin(t * 6)) * 0.08;
     if (dist < 8) { beatT += dt; if (beatT > Math.max(0.28, dist * 0.11)) { beatT = 0; playBeat(); if (Math.random() < 0.35) playScrape(); } }
     document.getElementById('vig').style.boxShadow = dist < 7 ? `inset 0 0 ${Math.round((7 - dist) * 22)}px rgba(220,38,38,0.85)` : 'none';
     if (dist < 1.05) { playScrape(); tone(220, 65, 0.7, 0.4, 'sawtooth'); openModal('👁️', 'ОНО НАШЛО ТЕБЯ', 'Совет: выключай фонарик (🔦), когда существо близко!', false); }
