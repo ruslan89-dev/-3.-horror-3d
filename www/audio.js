@@ -1,34 +1,23 @@
 let actx = null, masterGain = null, reverbNode = null, noiseBuffer = null, isMuted = false, audioReady = false, stepT = 0, beatT = 0;
-
 function initAudio() {
   if (!actx) {
     actx = new (window.AudioContext || window.webkitAudioContext)();
     masterGain = actx.createGain(); masterGain.gain.value = isMuted ? 0 : 0.9; masterGain.connect(actx.destination);
-
-    const sr = actx.sampleRate, len = sr * 2;
-    noiseBuffer = actx.createBuffer(1, len, sr);
-    const nd = noiseBuffer.getChannelData(0);
-    for (let i = 0; i < len; i++) nd[i] = Math.random() * 2 - 1;
-
+    const sr = actx.sampleRate, len = sr * 2; noiseBuffer = actx.createBuffer(1, len, sr);
+    const nd = noiseBuffer.getChannelData(0); for (let i = 0; i < len; i++) nd[i] = Math.random() * 2 - 1;
     const rLen = sr * 3.2, rBuf = actx.createBuffer(2, rLen, sr);
-    for (let ch = 0; ch < 2; ch++) {
-      const rd = rBuf.getChannelData(ch);
-      for (let i = 0; i < rLen; i++) rd[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / rLen, 2.4);
-    }
+    for (let ch = 0; ch < 2; ch++) { const rd = rBuf.getChannelData(ch); for (let i = 0; i < rLen; i++) rd[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / rLen, 2.4); }
     reverbNode = actx.createConvolver(); reverbNode.buffer = rBuf;
-    const revGain = actx.createGain(); revGain.gain.value = 0.55;
-    reverbNode.connect(revGain); revGain.connect(masterGain);
+    const revGain = actx.createGain(); revGain.gain.value = 0.55; reverbNode.connect(revGain); revGain.connect(masterGain);
   }
   if (actx.state === 'suspended') actx.resume();
   if (!audioReady) { audioReady = true; startDarkAmbient(); schedulePianoNote(); scheduleRandomHorror(); }
 }
-
 function toggleMute() {
   initAudio(); isMuted = !isMuted;
   if (masterGain) masterGain.gain.setTargetAtTime(isMuted ? 0 : 0.9, actx.currentTime, 0.04);
   const b = document.getElementById('muteBtn'); if (b) b.innerText = isMuted ? '🔇' : '🔊';
 }
-
 function startDarkAmbient() {
   const now = actx.currentTime, o1 = actx.createOscillator(), o2 = actx.createOscillator(), f = actx.createBiquadFilter(), lfo = actx.createOscillator(), lg = actx.createGain(), dg = actx.createGain();
   o1.type = 'sawtooth'; o1.frequency.value = 36.7; o2.type = 'triangle'; o2.frequency.value = 55.0;
@@ -43,8 +32,7 @@ function schedulePianoNote() {
     if (actx && actx.state === 'running' && !isMuted) {
       const t = actx.currentTime, freq = notes[Math.floor(Math.random() * notes.length)];
       const o1 = actx.createOscillator(), o2 = actx.createOscillator(), g = actx.createGain(), lp = actx.createBiquadFilter();
-      o1.type = 'triangle'; o1.frequency.value = freq;
-      o2.type = 'sine'; o2.frequency.value = freq * 1.006;
+      o1.type = 'triangle'; o1.frequency.value = freq; o2.type = 'sine'; o2.frequency.value = freq * 1.006;
       lp.type = 'lowpass'; lp.frequency.setValueAtTime(1400, t); lp.frequency.exponentialRampToValueAtTime(260, t + 2.8);
       g.gain.setValueAtTime(0.001, t); g.gain.linearRampToValueAtTime(0.18, t + 0.04); g.gain.exponentialRampToValueAtTime(0.0008, t + 3.2);
       o1.connect(lp); o2.connect(lp); lp.connect(g); g.connect(masterGain); g.connect(reverbNode);
@@ -54,10 +42,7 @@ function schedulePianoNote() {
   }, 2400 + Math.random() * 3200);
 }
 function scheduleRandomHorror() {
-  setTimeout(() => {
-    if (actx && actx.state === 'running' && !isMuted) Math.random() > 0.45 ? playMetalCreak() : playDistantThud();
-    scheduleRandomHorror();
-  }, 8000 + Math.random() * 7000);
+  setTimeout(() => { if (actx && actx.state === 'running' && !isMuted) Math.random() > 0.45 ? playMetalCreak() : playDistantThud(); scheduleRandomHorror(); }, 8000 + Math.random() * 7000);
 }
 function playMetalCreak() {
   const t = actx.currentTime, src = actx.createBufferSource(), bp = actx.createBiquadFilter(), g = actx.createGain();
