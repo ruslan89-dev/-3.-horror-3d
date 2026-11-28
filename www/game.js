@@ -13,10 +13,10 @@ function makeTex(isFl) {
   } else { g.strokeStyle = '#0b0d10'; g.lineWidth = 3; for (let i = 0; i <= 256; i += 64) { g.beginPath(); g.moveTo(i, 0); g.lineTo(i, 256); g.stroke(); g.beginPath(); g.moveTo(0, i); g.lineTo(256, i); g.stroke(); } }
   const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; if (isFl) t.repeat.set(8, 8); return t;
 }
-const wTex = makeTex(false), fTex = makeTex(true);
-const wallMat = new THREE.MeshStandardMaterial({ map: wTex, bumpMap: wTex, bumpScale: 0.06, roughness: 0.92, metalness: 0.08 });
+const { wt: wTex, ft: fTex } = buildPlasterTextures();
+const wallMat = new THREE.MeshStandardMaterial({ map: wTex, bumpMap: wTex, bumpScale: 0.11, roughness: 0.92, metalness: 0.08 });
 const floorMat = new THREE.MeshStandardMaterial({ map: fTex, bumpMap: fTex, bumpScale: 0.04, roughness: 0.88 });
-const ceilMat = new THREE.MeshStandardMaterial({ color: 0x0b0d12, roughness: 0.95 }), pipeMat = new THREE.MeshStandardMaterial({ color: 0x451a03, metalness: 0.75, roughness: 0.45 });
+const ceilMat = new THREE.MeshStandardMaterial({ map: wTex, bumpMap: wTex, bumpScale: 0.09, color: 0x78716c, roughness: 0.95 }), pipeMat = new THREE.MeshStandardMaterial({ color: 0x451a03, metalness: 0.75, roughness: 0.45 });
 scene.add(new THREE.AmbientLight(0x334155, 0.75));
 const flash = new THREE.SpotLight(0xfef3c7, 42, 24, Math.PI / 4.2, 0.55, 1.3), fTarg = new THREE.Object3D();
 scene.add(flash); scene.add(fTarg); flash.target = fTarg; let flashOn = true;
@@ -35,6 +35,7 @@ function buildStalker() {
   const aR = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.04, 1.05), skin); aR.position.set(0.32, 1.25, 0.25); aR.rotation.x = -0.6; g.add(aR);
   const pipe = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 1.45), pipeMat); pipe.position.set(0.34, 0.72, 0.45); pipe.rotation.x = 0.55; g.add(pipe); return g;
 }
+let crouch = false; function toggleCrouch() { crouch = !crouch; document.getElementById('crouchBtn').style.opacity = crouch ? '1' : '0.5'; }
 let lvl = 1, keysFound = 0, yaw = -Math.PI / 2, pitch = 0, px = CELL * 1.5, pz = CELL * 1.5, over = false, won = false;
 function initLevel() {
   scene.remove(levelGroup); levelGroup = new THREE.Group(); scene.add(levelGroup);
@@ -69,12 +70,12 @@ function animate() {
     const mx = (fx * -joyY + rx * joyX) * spd, mz = (fz * -joyY + rz * joyX) * spd;
     if (canWalk(px + mx, pz)) px += mx; if (canWalk(px, pz + mz)) pz += mz;
     if (mv) { stepT += dt; if (stepT > 0.42) { stepT = 0; playStep(); } }
-    camera.position.set(px, 1.65 + (mv ? Math.sin(t * 11) * 0.06 : 0), pz);
+    camera.position.set(px, (crouch ? 0.95 : 1.65) + (mv ? Math.sin(t * 11) * 0.06 : 0), pz);
     camera.rotation.order = 'YXZ'; camera.rotation.y = yaw; camera.rotation.x = pitch;
     flash.position.copy(camera.position); fTarg.position.set(px + fx * 6, 1.55 + Math.sin(pitch) * 6, pz + fz * 6);
     keyMeshes.forEach(k => { if (k.visible) { k.rotation.y += 2.5 * dt; if (Math.hypot(px - k.position.x, pz - k.position.z) < 1.15) { k.visible = false; keysFound++; tone(520, 980, 0.25, 0.15); document.getElementById('keys').innerText = `${keysFound}/3`; if (keysFound === 3) { document.getElementById('status').innerText = 'БЕГИ К ШЛЮЗУ!'; document.getElementById('msg').innerText = 'Все ключи собраны! Шлюз открыт!'; } } } });
     if (keysFound === 3 && exitDoor && Math.hypot(px - exitDoor.position.x, pz - exitDoor.position.z) < 1.8) { tone(520, 980, 0.3, 0.18); openModal('🚪', `Сектор ${lvl} пройден!`, 'Вы выбрались из бункера!', true); }
-    const dist = Math.hypot(px - stalker.position.x, pz - stalker.position.z), stSpd = (dist < (flashOn ? 11 + lvl : 5.5) ? 2.1 + lvl * 0.25 : 1.1) * dt, ang = Math.atan2(px - stalker.position.x, pz - stalker.position.z);
+    const dist = Math.hypot(px - stalker.position.x, pz - stalker.position.z), stSpd = (dist < (crouch ? 3.5 : (flashOn ? 11 + lvl : 5.5)) ? 2.1 + lvl * 0.25 : 1.1) * dt, ang = Math.atan2(px - stalker.position.x, pz - stalker.position.z);
     if (canWalk(stalker.position.x + Math.sin(ang) * stSpd, stalker.position.z)) stalker.position.x += Math.sin(ang) * stSpd;
     if (canWalk(stalker.position.x, stalker.position.z + Math.cos(ang) * stSpd)) stalker.position.z += Math.cos(ang) * stSpd;
     stalker.rotation.y = ang; stalker.position.y = Math.abs(Math.sin(t * 6)) * 0.08;
