@@ -13,10 +13,10 @@ function makeTex(isFl) {
   } else { g.strokeStyle = '#0b0d10'; g.lineWidth = 3; for (let i = 0; i <= 256; i += 64) { g.beginPath(); g.moveTo(i, 0); g.lineTo(i, 256); g.stroke(); g.beginPath(); g.moveTo(0, i); g.lineTo(256, i); g.stroke(); } }
   const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; if (isFl) t.repeat.set(8, 8); return t;
 }
-const { wt: wTex, ft: fTex } = buildPlasterTextures();
-const wallMat = new THREE.MeshStandardMaterial({ map: wTex, bumpMap: wTex, bumpScale: 0.11, roughness: 0.92, metalness: 0.08 });
-const floorMat = new THREE.MeshStandardMaterial({ map: fTex, bumpMap: fTex, bumpScale: 0.04, roughness: 0.88 });
-const ceilMat = new THREE.MeshStandardMaterial({ map: wTex, bumpMap: wTex, bumpScale: 0.09, color: 0x78716c, roughness: 0.95 }), pipeMat = new THREE.MeshStandardMaterial({ color: 0x451a03, metalness: 0.75, roughness: 0.45 });
+const { wt: wTex, wn: wNor, ft: fTex, fn: fNor } = buildPlasterTextures();
+const wallMat = new THREE.MeshStandardMaterial({ map: wTex, normalMap: wNor, normalScale: new THREE.Vector2(1.4, 1.4), roughness: 0.92, metalness: 0.08 });
+const floorMat = new THREE.MeshStandardMaterial({ map: fTex, normalMap: fNor, normalScale: new THREE.Vector2(1.2, 1.2), roughness: 0.88 });
+const ceilMat = new THREE.MeshStandardMaterial({ map: wTex, normalMap: wNor, color: 0x64605a, roughness: 0.95 }), pipeMat = new THREE.MeshStandardMaterial({ color: 0x451a03, metalness: 0.75, roughness: 0.45 });
 scene.add(new THREE.AmbientLight(0x334155, 0.75));
 const flash = new THREE.SpotLight(0xfef3c7, 42, 24, Math.PI / 4.2, 0.55, 1.3), fTarg = new THREE.Object3D();
 scene.add(flash); scene.add(fTarg); flash.target = fTarg; let flashOn = true;

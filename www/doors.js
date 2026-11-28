@@ -2,7 +2,7 @@ let doors = [];
 function buildDoors(group, MAP, CELL) {
   doors = [];
   const frameMat = new THREE.MeshStandardMaterial({ color: 0x1c1917, roughness: 0.9 });
-  const doorMat = new THREE.MeshStandardMaterial({ color: 0x3f2312, roughness: 0.85, metalness: 0.15 });
+  const dTex = new THREE.TextureLoader().load('tex/door_diff.jpg'); const doorMat = new THREE.MeshStandardMaterial({ map: dTex, roughness: 0.85, metalness: 0.1 });
   const knobMat = new THREE.MeshStandardMaterial({ color: 0xd97706, metalness: 0.8, roughness: 0.3 });
 
   for (let r = 1; r < MAP.length - 1; r++) {
