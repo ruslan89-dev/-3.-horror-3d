@@ -10,10 +10,10 @@ function makeTex() {
   return new THREE.CanvasTexture(c);
 }
 const wallMat = new THREE.MeshStandardMaterial({ map: makeTex(), roughness: 0.9 }), floorMat = new THREE.MeshStandardMaterial({ color: 0x1e242b }), ceilMat = new THREE.MeshStandardMaterial({ color: 0x11151c });
-scene.add(new THREE.AmbientLight(0x1e293b, 0.4));
-const flash = new THREE.SpotLight(0xfffbeb, 6.5, 18, Math.PI / 4, 0.45, 1.2), fTarg = new THREE.Object3D();
+scene.add(new THREE.AmbientLight(0x64748b, 1.6));
+const flash = new THREE.SpotLight(0xfffbeb, 95, 28, Math.PI / 3.5, 0.5, 1.1), fTarg = new THREE.Object3D();
 scene.add(flash); scene.add(fTarg); flash.target = fTarg; let flashOn = true;
-function toggleFlash() { flashOn = !flashOn; flash.intensity = flashOn ? 6.5 : 0; document.getElementById('flashBtn').style.opacity = flashOn ? '1' : '0.4'; }
+function toggleFlash() { flashOn = !flashOn; flash.intensity = flashOn ? 95 : 0; document.getElementById('flashBtn').style.opacity = flashOn ? '1' : '0.4'; }
 const MAP = [,
  ,
  ,
