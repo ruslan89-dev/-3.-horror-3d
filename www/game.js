@@ -48,10 +48,10 @@ function initLevel() {
   const cl = new THREE.Mesh(new THREE.PlaneGeometry(sz, sz), ceilMat); cl.rotation.x = Math.PI / 2; cl.position.set(sz/2, 3.2, sz/2); levelGroup.add(cl);
   const box = new THREE.BoxGeometry(CELL, 3.2, CELL);
   for (let r = 0; r < MAP.length; r++) for (let c = 0; c < MAP[r].length; c++) {
-    if (MAP[r][c] === 1) { const w = new THREE.Mesh(box, wallMat); w.position.set((c+0.5)*CELL, 1.6, (r+0.5)*CELL); levelGroup.add(w); }
-    if (MAP[r][c] === 2) { exitDoor = new THREE.Mesh(new THREE.BoxGeometry(CELL*0.85, 2.8, 0.3), new THREE.MeshStandardMaterial({ color: 0x10b981, emissive: 0x059669, emissiveIntensity: 0.6 })); exitDoor.position.set((c+0.5)*CELL, 1.4, (r+0.5)*CELL); levelGroup.add(exitDoor); }
+    if (MAP[r][c] === '1') { const w = new THREE.Mesh(box, wallMat); w.position.set((c+0.5)*CELL, 1.6, (r+0.5)*CELL); levelGroup.add(w); }
+    if (MAP[r][c] === '2') { exitDoor = new THREE.Mesh(new THREE.BoxGeometry(CELL*0.85, 2.8, 0.3), new THREE.MeshStandardMaterial({ color: 0x10b981, emissive: 0x059669, emissiveIntensity: 0.6 })); exitDoor.position.set((c+0.5)*CELL, 1.4, (r+0.5)*CELL); levelGroup.add(exitDoor); }
   }
-  [,,].forEach(([r, c]) => {
+  [[1,9],[5,1],[7,9]].forEach(([r, c]) => {
     const k = new THREE.Mesh(new THREE.OctahedronGeometry(0.28), new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x0284c7, emissiveIntensity: 1.2 }));
     k.position.set((c+0.5)*CELL, 1.1, (r+0.5)*CELL); levelGroup.add(k); keyMeshes.push(k);
   });
@@ -60,13 +60,13 @@ function initLevel() {
 }
 let joyX = 0, joyY = 0, joyId = null, lookId = null, lastLX = 0, lastLY = 0;
 const jb = document.getElementById('joyBase'), js = document.getElementById('joyStick');
-jb.addEventListener('touchstart', e => { joyId = e.changedTouches.identifier; }, { passive: true });
+jb.addEventListener('touchstart', e => { joyId = e.changedTouches[0].identifier; }, { passive: true });
 jb.addEventListener('touchmove', e => { for (let t of e.changedTouches) if (t.identifier === joyId) { const rc = jb.getBoundingClientRect(), dx = t.clientX - (rc.left + 55), dy = t.clientY - (rc.top + 55), d = Math.min(36, Math.hypot(dx, dy)), a = Math.atan2(dy, dx); joyX = (Math.cos(a) * d) / 36; joyY = (Math.sin(a) * d) / 36; js.style.transform = `translate(${Math.cos(a)*d}px, ${Math.sin(a)*d}px)`; } }, { passive: true });
 jb.addEventListener('touchend', e => { for (let t of e.changedTouches) if (t.identifier === joyId) { joyId = null; joyX = joyY = 0; js.style.transform = ''; } });
 window.addEventListener('touchstart', e => { for (let t of e.changedTouches) if (t.clientX > window.innerWidth * 0.35 && lookId === null) { lookId = t.identifier; lastLX = t.clientX; lastLY = t.clientY; } }, { passive: true });
 window.addEventListener('touchmove', e => { for (let t of e.changedTouches) if (t.identifier === lookId) { yaw -= (t.clientX - lastLX) * 0.0055; pitch = Math.max(-0.6, Math.min(0.6, pitch - (t.clientY - lastLY) * 0.004)); lastLX = t.clientX; lastLY = t.clientY; } }, { passive: true });
 window.addEventListener('touchend', e => { for (let t of e.changedTouches) if (t.identifier === lookId) lookId = null; });
-function canWalk(nx, nz) { for (let dx of [-0.55, 0.55]) for (let dz of [-0.55, 0.55]) { const c = Math.floor((nx + dx) / CELL), r = Math.floor((nz + dz) / CELL); if (!MAP[r] || MAP[r][c] === 1) return false; } return true; }
+function canWalk(nx, nz) { for (let dx of [-0.55, 0.55]) for (let dz of [-0.55, 0.55]) { const c = Math.floor((nx + dx) / CELL), r = Math.floor((nz + dz) / CELL); if (!MAP[r] || MAP[r][c] === '1') return false; } return true; }
 function openModal(ic, ti, su, w) { over = true; won = w; document.getElementById('mIcon').innerText = ic; document.getElementById('mTitle').innerText = ti; document.getElementById('mSub').innerText = su; document.getElementById('mBtn').innerText = w ? `🚀 Сектор ${lvl + 1}` : '🔄 Попробовать снова'; document.getElementById('modal').style.display = 'flex'; }
 function nextAction() { document.getElementById('modal').style.display = 'none'; if (won) lvl++; initLevel(); }
 const clock = new THREE.Clock();
