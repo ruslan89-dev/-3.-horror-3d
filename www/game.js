@@ -1,3 +1,4 @@
+window.onerror = function(m, s, l) { document.getElementById("msg").innerText = "ERR L" + l + ": " + m; };
 const scene = new THREE.Scene(); scene.fog = new THREE.FogExp2(0x030407, 0.11);
 const camera = new THREE.PerspectiveCamera(72, window.innerWidth / window.innerHeight, 0.1, 32);
 const renderer = new THREE.WebGLRenderer({ antialias: true }); renderer.setSize(window.innerWidth, window.innerHeight); document.body.appendChild(renderer.domElement);
@@ -20,11 +21,6 @@ scene.add(new THREE.AmbientLight(0x334155, 0.75));
 const flash = new THREE.SpotLight(0xfef3c7, 42, 24, Math.PI / 4.2, 0.55, 1.3), fTarg = new THREE.Object3D();
 scene.add(flash); scene.add(fTarg); flash.target = fTarg; let flashOn = true;
 function toggleFlash() { initAudio(); flashOn = !flashOn; flash.intensity = flashOn ? 42 : 0; document.getElementById('flashBtn').style.opacity = flashOn ? '1' : '0.4'; tone(600, 300, 0.05, 0.08); }
-  if (!actx) return;
-  const o = actx.createOscillator(), g = actx.createGain(), t = actx.currentTime;
-  o.type = type; o.frequency.setValueAtTime(f1, t); o.frequency.exponentialRampToValueAtTime(f2, t + dur);
-  g.gain.setValueAtTime(Math.min(0.8, vol * 2.5), t); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
-  o.connect(g); g.connect(actx.destination); o.start(t); o.stop(t + dur);
 const MAP = ["11111111111","10001000001","10101011101","10100010001","10111010111","10001000001","11101111101","10000000101","10111110002","11111111111"];
 const CELL = 3.2; let levelGroup = new THREE.Group(); scene.add(levelGroup); let keyMeshes = [], exitDoor = null, stalker = null;
 function buildStalker() {
